@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Digital Lily Bouquet</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #07070b;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    canvas {
+      max-width: 100vw;
+      max-height: 100vh;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="900" height="720"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+
+    function drawLily(cx, cy, scale, angle, bloom) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.scale(scale * bloom, scale * bloom);
+
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3);
+        const grad = ctx.createLinearGradient(0, 0, 0, -140);
+        grad.addColorStop(0, "#5c8d2a");
+        grad.addColorStop(0.25, "#b81d5c");
+        grad.addColorStop(0.75, "#f48fb1");
+        grad.addColorStop(1, "#fff6fa");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-48, -45, -36, -115, 0, -150);
+        ctx.bezierCurveTo(36, -115, 48, -45, 0, 0);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -10);
+        ctx.lineTo(0, -135);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = 0; i < 6; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 3 + Math.PI / 6);
+        ctx.strokeStyle = "#e8e0b5";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(14, -48, 4, -86);
+        ctx.stroke();
+
+        ctx.fillStyle = "#6e1d10";
+        ctx.beginPath();
+        ctx.ellipse(4, -89, 5, 3, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    let start = performance.now();
+    function render(now) {
+      const t = (now - start) / 1000;
+      const bloom = Math.min(1, 0.25 + t * 0.35);
+      const sway = Math.sin(t * 1.1) * 0.05;
+
+      ctx.fillStyle = "#07070b";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Wrapping pink
+      ctx.fillStyle = "#9d5b77";
+      ctx.beginPath();
+      ctx.moveTo(450, 690);
+      ctx.lineTo(240, 390);
+      ctx.lineTo(660, 390);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pita
+      ctx.fillStyle = "#f2eaee";
+      ctx.fillRect(412, 405, 76, 18);
+
+      const spots = [
+        [450, 290, 0.92, sway],
+        [345, 330, 0.78, sway - 0.25],
+        [555, 330, 0.78, sway + 0.25],
+        [395, 405, 0.72, sway - 0.12],
+        [505, 405, 0.72, sway + 0.12],
+        [450, 205, 0.68, sway],
+      ];
+      for (const [x, y, s, a] of spots) drawLily(x, y, s, a, bloom);
+
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
